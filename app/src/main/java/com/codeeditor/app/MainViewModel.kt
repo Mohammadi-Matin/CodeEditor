@@ -14,6 +14,13 @@ import com.codeeditor.execution.ExecutionEvent
 import com.codeeditor.execution.ExecutionRegistry
 import com.codeeditor.execution.ExecutionStatus
 import com.codeeditor.execution.RunRequest
+import com.codeeditor.execution.remote.Judge0Adapter
+import com.codeeditor.execution.remote.Judge0Client
+import com.codeeditor.execution.remote.LanguageResolver
+import com.codeeditor.execution.remote.RemoteConfig
+import com.codeeditor.execution.remote.RemoteException
+import com.codeeditor.execution.remote.parseHeaders
+import com.codeeditor.editor.RevealRequest
 import com.codeeditor.execution.Availability
 import com.codeeditor.explorer.BinaryFileException
 import com.codeeditor.explorer.FileNode
@@ -122,7 +129,12 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
     var panelExpanded by mutableStateOf(false)
     var panelHeightDp by mutableStateOf(220f)
     var panelTab by mutableStateOf(PanelTab.OUTPUT)
-    private val registry = ExecutionRegistry(emptyList()) // runtime adapters are added in Phase 2
+    private val registry = ExecutionRegistry(listOf(Judge0Adapter { remoteConfig() }))
+    var revealRequest by mutableStateOf<RevealRequest?>(null)
+    var remoteTest by mutableStateOf<String?>(null)
+        private set
+    var remoteTestBusy by mutableStateOf(false)
+        private set
     private var runJob: Job? = null
     private var runSessionId: String? = null
 
@@ -652,8 +664,45 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
     }
 
     // =========================================================================================
-    // Execution (adapters arrive in Phase 2; the pipeline below is final)
+    // Execution (remote: Judge0 server)
     // =========================================================================================
+    private fun remoteConfig(): RemoteConfig {
+        val s = settings.value
+        return RemoteConfig(s.remoteUrl, parseHeaders(s.remoteHeaders))
+    }
+
+    fun testRemote() {
+        if (remoteTestBusy) return
+        viewModelScope.launch {
+            remoteTestBusy = true
+            remoteTest = null
+            val cfg = remoteConfig()
+            remoteTest = try {
+                val langs = LanguageResolver.resolve(Judge0Client(cfg).languages())
+                if (langs.isEmpty()) "Connected to ${cfg.host}, but it offers no C, C++ or Python runtime."
+                else "Connected to ${cfg.host}: " + langs.values.joinToString(", ") { it.name }
+            } catch (e: RemoteException) {
+                e.message ?: "Connection failed."
+            }
+            remoteTestBusy = false
+        }
+    }
+
+    /** Moves the caret of the active file to [line] (1-based) and scrolls there. */
+    fun goToLine(line: Int) {
+        val tab = activeTab ?: return
+        val text = tab.value.text
+        var offset = 0
+        var current = 1
+        while (current < line) {
+            val i = text.indexOf('\n', offset)
+            if (i < 0) break
+            offset = i + 1
+            current++
+        }
+        tab.setSelection(offset, offset)
+        revealRequest = RevealRequest(offset, (revealRequest?.nonce ?: 0) + 1)
+    }
     fun runActive() {
         val tab = activeTab ?: return
         if (output.status == ExecutionStatus.RUNNING) {
@@ -667,16 +716,12 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
         val adapter = registry.adapterFor(tab.language)
         if (adapter == null) {
             output.status = ExecutionStatus.NOT_AVAILABLE
-            output.add(
-                "No execution runtime for ${tab.language.displayName} is installed in this build. " +
-                    "Nothing was run.",
-                LineKind.STDERR
-            )
+            output.add("${tab.language.displayName} files cannot be run. Nothing was run.", LineKind.STDERR)
             return
         }
         val sessionId = UUID.randomUUID().toString()
         runSessionId = sessionId
-        val request = RunRequest(sessionId, tab.name, tab.language, tab.value.text)
+        val request = RunRequest(sessionId, tab.name, tab.language, tab.value.text, output.stdin)
         runJob = viewModelScope.launch {
             val availability = adapter.availability()
             if (availability is Availability.Missing) {
@@ -690,6 +735,7 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
                 adapter.run(request).collect { ev ->
                     when (ev) {
                         ExecutionEvent.Started -> output.status = ExecutionStatus.RUNNING
+                        is ExecutionEvent.Info -> output.add(ev.text, LineKind.SYSTEM)
                         is ExecutionEvent.Stdout -> appendChunk(ev.text, LineKind.STDOUT)
                         is ExecutionEvent.Stderr -> appendChunk(ev.text, LineKind.STDERR)
                         is ExecutionEvent.Problem -> output.problems.add(ev.diagnostic)
@@ -709,7 +755,7 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
                 }
             } catch (e: kotlinx.coroutines.CancellationException) {
                 output.status = ExecutionStatus.FAILED
-                output.add("Stopped.", LineKind.SYSTEM)
+                output.add("Stopped waiting. (A remote run cannot be aborted; the server finishes it on its own.)", LineKind.SYSTEM)
                 throw e
             } catch (e: Exception) {
                 finished = true

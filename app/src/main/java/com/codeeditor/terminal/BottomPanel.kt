@@ -7,6 +7,12 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.border
+import androidx.compose.foundation.text.BasicTextField
+import androidx.compose.ui.focus.onFocusChanged
+import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -37,6 +43,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.codeeditor.core.designsystem.Ui
 import com.codeeditor.core.designsystem.JetBrainsMono
+import com.codeeditor.execution.Diagnostic
 import com.codeeditor.execution.ExecutionStatus
 import com.codeeditor.execution.Severity
 
@@ -50,6 +57,7 @@ fun BottomPanel(
     selected: PanelTab,
     onSelect: (PanelTab) -> Unit,
     onStop: () -> Unit,
+    onProblemClick: (Diagnostic) -> Unit,
     modifier: Modifier = Modifier
 ) {
     val colors = Ui.colors
@@ -141,12 +149,15 @@ fun BottomPanel(
         if (expanded) {
             Box(Modifier.fillMaxWidth().height(heightDp.dp)) {
                 when (selected) {
-                    PanelTab.OUTPUT -> OutputBody(output)
+                    PanelTab.OUTPUT -> Column(Modifier.fillMaxSize()) {
+                        StdinBar(output)
+                        Box(Modifier.weight(1f).fillMaxWidth()) { OutputBody(output) }
+                    }
                     PanelTab.TERMINAL -> MessageBody(
-                        "No terminal is connected in this build. An interactive shell will be provided by " +
-                            "the Termux backend together with C/C++ support."
+                        "Programs run on a remote server, so there is no interactive terminal. " +
+                            "Type program input in the stdin box on the Output tab before you press Run."
                     )
-                    PanelTab.PROBLEMS -> ProblemsBody(output)
+                    PanelTab.PROBLEMS -> ProblemsBody(output, onProblemClick)
                 }
             }
         }
@@ -187,7 +198,7 @@ private fun OutputBody(output: OutputState) {
 }
 
 @Composable
-private fun ProblemsBody(output: OutputState) {
+private fun ProblemsBody(output: OutputState, onClick: (Diagnostic) -> Unit) {
     val colors = Ui.colors
     if (output.problems.isEmpty()) {
         MessageBody("No problems reported.")
@@ -200,10 +211,40 @@ private fun ProblemsBody(output: OutputState) {
                 Severity.WARNING -> colors.warning
                 Severity.INFO -> colors.accent
             }
-            Column(Modifier.padding(bottom = 8.dp)) {
+            Column(Modifier.fillMaxWidth().clickable { onClick(d) }.padding(bottom = 10.dp)) {
                 Text(d.message, color = color, fontSize = 13.sp)
                 Text("${d.file}:${d.line}:${d.column}", color = colors.secondaryText, fontSize = 11.sp)
             }
+        }
+    }
+}
+
+@Composable
+private fun StdinBar(output: OutputState) {
+    val colors = Ui.colors
+    Row(
+        Modifier.fillMaxWidth().background(colors.sidebar).padding(horizontal = 10.dp, vertical = 6.dp),
+        verticalAlignment = Alignment.Top
+    ) {
+        Text("stdin", fontSize = 11.sp, color = colors.secondaryText, modifier = Modifier.padding(top = 9.dp, end = 8.dp))
+        Box(
+            Modifier
+                .weight(1f)
+                .heightIn(min = 34.dp, max = 84.dp)
+                .background(colors.editorBackground, RoundedCornerShape(6.dp))
+                .border(1.dp, colors.divider, RoundedCornerShape(6.dp))
+                .padding(horizontal = 8.dp, vertical = 7.dp)
+        ) {
+            if (output.stdin.isEmpty()) {
+                Text("Program input (optional)", fontSize = 12.sp, color = colors.secondaryText)
+            }
+            BasicTextField(
+                value = output.stdin,
+                onValueChange = { output.stdin = it },
+                textStyle = TextStyle(color = colors.text, fontSize = 12.sp, fontFamily = JetBrainsMono),
+                cursorBrush = SolidColor(colors.accent),
+                modifier = Modifier.fillMaxWidth().onFocusChanged { output.stdinFocused = it.isFocused }
+            )
         }
     }
 }

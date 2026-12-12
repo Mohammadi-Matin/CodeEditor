@@ -31,7 +31,9 @@ data class AppSettings(
     val autoClose: Boolean = true,
     val syntaxHighlight: Boolean = true,
     val defaultSaveLocation: String = "",
-    val defaultSaveLocationName: String = ""
+    val defaultSaveLocationName: String = "",
+    val remoteUrl: String = "https://ce.judge0.com",
+    val remoteHeaders: String = ""
 )
 
 object SettingsKeys {
@@ -46,6 +48,8 @@ object SettingsKeys {
     val SYNTAX = booleanPreferencesKey("syntax_highlight")
     val DEFAULT_LOCATION = stringPreferencesKey("default_save_location")
     val DEFAULT_LOCATION_NAME = stringPreferencesKey("default_save_location_name")
+    val REMOTE_URL = stringPreferencesKey("remote_url")
+    val REMOTE_HEADERS = stringPreferencesKey("remote_headers")
 }
 
 private val Context.settingsStore by preferencesDataStore(name = "settings")
@@ -73,7 +77,9 @@ class SettingsRepository(private val context: Context) {
             autoClose = this[SettingsKeys.AUTO_CLOSE] ?: d.autoClose,
             syntaxHighlight = this[SettingsKeys.SYNTAX] ?: d.syntaxHighlight,
             defaultSaveLocation = this[SettingsKeys.DEFAULT_LOCATION] ?: d.defaultSaveLocation,
-            defaultSaveLocationName = this[SettingsKeys.DEFAULT_LOCATION_NAME] ?: d.defaultSaveLocationName
+            defaultSaveLocationName = this[SettingsKeys.DEFAULT_LOCATION_NAME] ?: d.defaultSaveLocationName,
+            remoteUrl = this[SettingsKeys.REMOTE_URL] ?: d.remoteUrl,
+            remoteHeaders = this[SettingsKeys.REMOTE_HEADERS] ?: d.remoteHeaders
         )
     }
 }

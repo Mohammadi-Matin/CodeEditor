@@ -80,7 +80,6 @@ fun EditorSection(vm: MainViewModel, settings: AppSettings, modifier: Modifier =
     var replacement by rememberSaveable { mutableStateOf("") }
     var caseSensitive by rememberSaveable { mutableStateOf(false) }
     var findFocused by remember { mutableStateOf(false) }
-    var reveal by remember { mutableStateOf<RevealRequest?>(null) }
     val focusRequester = remember { FocusRequester() }
 
     Column(modifier.fillMaxSize()) {
@@ -113,7 +112,7 @@ fun EditorSection(vm: MainViewModel, settings: AppSettings, modifier: Modifier =
                 if (idx < 0 || idx >= matchStarts.size) return
                 val s = matchStarts[idx]
                 tab.setSelection(s, s + query.length)
-                reveal = RevealRequest(s, (reveal?.nonce ?: 0) + 1)
+                vm.revealRequest = RevealRequest(s, (vm.revealRequest?.nonce ?: 0) + 1)
             }
 
             if (findOpen) {
@@ -163,7 +162,7 @@ fun EditorSection(vm: MainViewModel, settings: AppSettings, modifier: Modifier =
                         tab = tab,
                         settings = settings,
                         matches = highlights,
-                        reveal = reveal,
+                        reveal = vm.revealRequest,
                         focusRequester = focusRequester,
                         onSave = { vm.save(tab) }
                     )
@@ -181,7 +180,7 @@ fun EditorSection(vm: MainViewModel, settings: AppSettings, modifier: Modifier =
                 }
             }
 
-            if (!imeVisible) {
+            if (!imeVisible || vm.output.stdinFocused) {
                 BottomPanel(
                     output = vm.output,
                     expanded = vm.panelExpanded,
@@ -190,7 +189,8 @@ fun EditorSection(vm: MainViewModel, settings: AppSettings, modifier: Modifier =
                     onHeightChange = { vm.panelHeightDp = it },
                     selected = vm.panelTab,
                     onSelect = { vm.panelTab = it },
-                    onStop = { vm.stopRun() }
+                    onStop = { vm.stopRun() },
+                    onProblemClick = { d -> if (d.file == tab.name) vm.goToLine(d.line) }
                 )
             }
 
@@ -205,7 +205,7 @@ fun EditorSection(vm: MainViewModel, settings: AppSettings, modifier: Modifier =
                 notice = if (settings.syntaxHighlight && text.length > MAX_HIGHLIGHT_CHARS) "Highlighting off (large file)" else null
             )
 
-            if (imeVisible && !findFocused) {
+            if (imeVisible && !findFocused && !vm.output.stdinFocused) {
                 val cfg = EditConfig(settings.tabSize, settings.autoIndent, settings.autoClose, tab.language)
                 val suggestions = remember(text, sel.end, tab.language) {
                     if (sel.collapsed) CompletionProvider.suggestions(text, sel.end, tab.language) else emptyList()

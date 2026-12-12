@@ -6,6 +6,14 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.border
+import androidx.compose.foundation.text.BasicTextField
+import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.runtime.mutableStateOf
+import com.codeeditor.editor.CompactField
+import com.codeeditor.core.designsystem.JetBrainsMono
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -128,10 +136,57 @@ fun SettingsScreen(vm: MainViewModel, settings: AppSettings, modifier: Modifier 
                 }
             }
 
+            SectionTitle("Remote execution")
+            Text(
+                "Run (C, C++, Python) sends your code to a Judge0 server, compiles and runs it there, and returns " +
+                    "the output. The default is the free public server ce.judge0.com: shared, rate limited and " +
+                    "without an uptime guarantee. Do not run code that contains secrets. For private or reliable " +
+                    "use, host your own Judge0 and enter its https:// address.",
+                fontSize = 12.sp,
+                color = colors.secondaryText
+            )
+            var urlText by remember { mutableStateOf(settings.remoteUrl) }
+            CompactField(
+                value = urlText,
+                onValueChange = { urlText = it; vm.updateSetting(SettingsKeys.REMOTE_URL, it.trim()) },
+                placeholder = "https://ce.judge0.com",
+                modifier = Modifier.fillMaxWidth()
+            )
+            Text("Optional HTTP headers (one per line, Name: value) — for API keys", fontSize = 12.sp, color = colors.secondaryText)
+            var headersText by remember { mutableStateOf(settings.remoteHeaders) }
+            Box(
+                Modifier
+                    .fillMaxWidth()
+                    .heightIn(min = 56.dp, max = 120.dp)
+                    .background(colors.editorBackground, RoundedCornerShape(6.dp))
+                    .border(1.dp, colors.divider, RoundedCornerShape(6.dp))
+                    .padding(horizontal = 8.dp, vertical = 8.dp)
+            ) {
+                BasicTextField(
+                    value = headersText,
+                    onValueChange = { headersText = it; vm.updateSetting(SettingsKeys.REMOTE_HEADERS, it) },
+                    textStyle = TextStyle(color = colors.text, fontSize = 13.sp, fontFamily = JetBrainsMono),
+                    cursorBrush = SolidColor(colors.accent),
+                    modifier = Modifier.fillMaxWidth()
+                )
+            }
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+                OutlinedButton(onClick = { vm.testRemote() }, enabled = !vm.remoteTestBusy) {
+                    Text(if (vm.remoteTestBusy) "Testing…" else "Test connection")
+                }
+                TextButton(onClick = {
+                    urlText = "https://ce.judge0.com"
+                    headersText = ""
+                    vm.updateSetting(SettingsKeys.REMOTE_URL, "https://ce.judge0.com")
+                    vm.updateSetting(SettingsKeys.REMOTE_HEADERS, "")
+                }) { Text("Reset to default") }
+            }
+            vm.remoteTest?.let { Text(it, fontSize = 12.sp, color = colors.text) }
+
             SectionTitle("About")
             Text(
-                "Code Editor 0.1.0 · Phase 1: editor, files and settings.\n" +
-                    "Runtime options (Python, C/C++, Jupyter) will appear here when those backends are added.",
+                "Code Editor 0.2.0 · editor, files, settings and remote execution of C, C++ and Python.\n" +
+                    "Notebook (.ipynb) support is still to come.",
                 fontSize = 12.sp,
                 color = colors.secondaryText
             )

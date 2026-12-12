@@ -18,11 +18,14 @@ data class RunRequest(
     val fileName: String,
     val language: Language,
     val source: String,
+    val stdin: String = "",
     val timeoutMillis: Long = 60_000L
 )
 
 sealed interface ExecutionEvent {
     data object Started : ExecutionEvent
+    /** A status line (where it runs, timing, memory). Shown as a system message. */
+    data class Info(val text: String) : ExecutionEvent
     data class Stdout(val text: String) : ExecutionEvent
     data class Stderr(val text: String) : ExecutionEvent
     data class Problem(val diagnostic: Diagnostic) : ExecutionEvent

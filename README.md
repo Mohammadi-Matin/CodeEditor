@@ -3,9 +3,8 @@
 A lightweight, mobile-first code editor for Android, inspired by VS Code.
 Kotlin · Jetpack Compose · MVVM with a clean package layout · min SDK 26 (Android 8.0).
 
-> **Status: Phase 1 of 4.** The editor, file management and settings are implemented.
-> **Code execution (Python, C/C++, Jupyter) is not in this build yet** — see [Roadmap](#roadmap).
-> Pressing Run says so honestly; nothing is simulated.
+> **Status: version 0.2.** Editor, files, settings and **remote execution of C, C++ and Python** are implemented.
+> **Notebooks (`.ipynb`) are not in this build yet** — see [Roadmap](#roadmap).
 
 ## What works in this build
 
@@ -31,6 +30,21 @@ Kotlin · Jetpack Compose · MVVM with a clean package layout · min SDK 26 (And
 - Unsaved edits survive the app being killed (drafts + open-tab session are restored on next launch)
 
 **UI**: dark theme by default (palette from the spec), light and system themes, collapsible and resizable bottom panel (Output / Terminal / Problems), Run button, side-by-side explorer on wide screens (tablets).
+
+## Running code (remote)
+
+Press **Run** on a `.c`, `.cpp` or `.py` file. The code is sent over HTTPS to a [Judge0](https://github.com/judge0/judge0) server,
+compiled / interpreted there with a real GCC or CPython, and the real stdout, stderr and exit code come back.
+
+- Default server: the free public instance `https://ce.judge0.com` (shared, rate limited, no uptime guarantee). The compiler and Python versions are
+  read from the server (newest GCC and CPython 3 are picked automatically).
+- Change the server or add API-key headers in **Settings → Remote execution** (works with a self-hosted Judge0 or RapidAPI); **Test connection** checks it.
+- **Your code leaves the device.** Do not run code that contains secrets on a public server.
+- Program input: type it in the **stdin** box on the Output tab before pressing Run.
+- Compiler errors and warnings appear in **Problems**; tap one to jump to the line. Python tracebacks are shown the same way.
+- A run only counts as successful when the program really exited with code 0. Crashes, timeouts, compile errors, rate limits and network failures are reported as failures.
+- Limits (set by the server): single source file, roughly 5 s CPU time and 128 MB by default, no internet access for the program, no interactive `input()` (use stdin).
+- A remote run cannot be aborted: **Stop** stops waiting, the server finishes the job by itself.
 
 ## Build
 
@@ -63,7 +77,7 @@ com.codeeditor
 │  └─ designsystem/ colors (dark/light), fonts, theme
 ├─ editor/         tokenizer, highlighting, undo history, auto-edit, find, completion, CodeEditor UI
 ├─ explorer/       SAF repository + contracts, explorer / recent screens, persisted state
-├─ execution/      ExecutionAdapter contract, events, registry  (adapters arrive in Phase 2)
+├─ execution/      ExecutionAdapter contract, events, registry; remote/ = Judge0 client, adapter, output parser
 ├─ terminal/       Output state + bottom panel
 └─ settings/       DataStore repository + settings screen
 ```
@@ -83,8 +97,9 @@ A run is reported as successful **only** after an `Exited(0)` event. A backend t
 
 ## Known limitations (honest list)
 
-- **No code execution yet.** Python, C/C++ and Jupyter runtimes are Phases 2 and 3.
-- **No Notebooks screen yet.** `.ipynb` files open as raw JSON text until Phase 3.
+- **Execution needs internet** and a Judge0 server; the public one can be slow, rate limited or down.
+- **Single-file programs only** (no multi-file projects, no custom libraries).
+- **No Notebooks screen yet.** `.ipynb` files open as raw JSON text.
 - **No code folding.** The editor is a native Compose text field; folding was marked "where practical" and is not practical on that foundation.
 - **Large files:** files over 2 MB are refused; syntax highlighting switches off above 150,000 characters to keep typing responsive.
 - Bracket matching is a simple scan and does not skip brackets inside strings/comments.
@@ -94,10 +109,10 @@ A run is reported as successful **only** after an `Exited(0)` event. A backend t
 
 | Phase | Scope |
 |---|---|
-| 1 (this build) | UI, explorer, editor, highlighting, file I/O, settings |
-| 2 | Python via Chaquopy in a separate process (stdout/stderr streaming, stop, timeout); C/C++ via a Termux backend (`RUN_COMMAND`), compiler diagnostics into Problems |
-| 3 | Notebook UI (cells, Markdown, outputs); local IPython shell and remote Jupyter server (REST + WebSocket), clearly labelled local vs remote |
-| 4 | Runtime / Jupyter settings, polish, performance, screen-size testing |
+| 1 | UI, explorer, editor, highlighting, file I/O, settings |
+| 2 (this build) | Remote execution of C, C++, Python via Judge0 (stdin, diagnostics, honest status) |
+| 3 | Notebook UI (cells, Markdown, outputs) with a persistent Python kernel |
+| 4 | Polish, performance, screen-size testing |
 
 ## Licenses
 See `THIRD_PARTY.md`. Add your own `LICENSE` file for the project itself.

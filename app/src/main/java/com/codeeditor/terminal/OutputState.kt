@@ -19,6 +19,10 @@ class OutputState {
     var status by mutableStateOf(ExecutionStatus.IDLE)
     var statusDetail by mutableStateOf("")
 
+    /** Text fed to the program's standard input on the next run. Kept across runs. */
+    var stdin by mutableStateOf("")
+    var stdinFocused by mutableStateOf(false)
+
     fun clear() {
         lines.clear()
         problems.clear()
