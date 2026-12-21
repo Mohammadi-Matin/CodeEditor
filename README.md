@@ -9,7 +9,8 @@
 [![Kotlin](https://img.shields.io/badge/Kotlin-1.9-7F52FF?style=for-the-badge&logo=kotlin&logoColor=white)](https://kotlinlang.org)
 [![Jetpack Compose](https://img.shields.io/badge/Jetpack%20Compose-Material%203-4285F4?style=for-the-badge&logo=jetpackcompose&logoColor=white)](https://developer.android.com/jetpack/compose)
 [![Download APK](https://img.shields.io/badge/Download-APK-3DDC84?style=for-the-badge&logo=android&logoColor=white)](https://github.com/Mohammadi-Matin/CodeEditor/releases/latest)
-[![Version](https://img.shields.io/badge/version-0.2.0-4C8DFF?style=for-the-badge)](#roadmap)
+[![Release](https://img.shields.io/github/v/release/Mohammadi-Matin/CodeEditor?style=for-the-badge&color=4C8DFF&label=release)](https://github.com/Mohammadi-Matin/CodeEditor/releases/latest)
+[![License: MIT](https://img.shields.io/github/license/Mohammadi-Matin/CodeEditor?style=for-the-badge&color=E5C07B)](LICENSE)
 
 **A native, VS Code–inspired code editor for your phone.**
 Write, save and run C, C++ and Python — no WebView, no broad storage permission.
@@ -19,17 +20,6 @@ Write, save and run C, C++ and Python — no WebView, no broad storage permissio
 </div>
 
 ---
-
-<!--
-  📸 Add real screenshots here (take them on your phone, ~1080 px wide):
-
-  <p align="center">
-    <img src="docs/screenshots/editor.png"   width="24%" alt="Editor">
-    <img src="docs/screenshots/output.png"   width="24%" alt="Run output">
-    <img src="docs/screenshots/explorer.png" width="24%" alt="File explorer">
-    <img src="docs/screenshots/light.png"    width="24%" alt="Light theme">
-  </p>
--->
 
 ## ✨ Features
 
@@ -192,9 +182,9 @@ A run is reported as successful **only** after an `Exited(0)` event. A backend t
 
 ## 📄 License
 
-Third-party components are listed in [`THIRD_PARTY.md`](THIRD_PARTY.md) (JetBrains Mono — OFL 1.1, Jetpack / Compose / Coroutines — Apache 2.0).
+Released under the [MIT License](LICENSE).
 
-<!-- TODO: add a LICENSE file for the project itself and a license badge above. -->
+Third-party components are listed in [`THIRD_PARTY.md`](THIRD_PARTY.md) (JetBrains Mono — OFL 1.1, Jetpack / Compose / Coroutines — Apache 2.0).
 
 <div align="center">
 <sub>Built with Kotlin & Jetpack Compose · Contributions and issues welcome</sub>
