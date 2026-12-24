@@ -4,13 +4,16 @@
 
 <br>
 
-[![Build](https://img.shields.io/github/actions/workflow/status/Mohammadi-Matin/CodeEditor/build.yml?branch=main&style=for-the-badge&logo=githubactions&logoColor=white&label=build&color=2ea043)](https://github.com/Mohammadi-Matin/CodeEditor/actions/workflows/build.yml)
-[![Android 8.0+](https://img.shields.io/badge/Android-8.0%2B-3DDC84?style=for-the-badge&logo=android&logoColor=white)](#build)
-[![Kotlin](https://img.shields.io/badge/Kotlin-1.9-7F52FF?style=for-the-badge&logo=kotlin&logoColor=white)](https://kotlinlang.org)
-[![Jetpack Compose](https://img.shields.io/badge/Jetpack%20Compose-Material%203-4285F4?style=for-the-badge&logo=jetpackcompose&logoColor=white)](https://developer.android.com/jetpack/compose)
-[![Download APK](https://img.shields.io/badge/Download-APK-3DDC84?style=for-the-badge&logo=android&logoColor=white)](https://github.com/Mohammadi-Matin/CodeEditor/releases/latest)
-[![Release](https://img.shields.io/github/v/release/Mohammadi-Matin/CodeEditor?style=for-the-badge&color=4C8DFF&label=release)](https://github.com/Mohammadi-Matin/CodeEditor/releases/latest)
-[![License: MIT](https://img.shields.io/github/license/Mohammadi-Matin/CodeEditor?style=for-the-badge&color=E5C07B)](LICENSE)
+<p>
+<a href="https://github.com/Mohammadi-Matin/CodeEditor/actions/workflows/build.yml"><img src="https://github.com/Mohammadi-Matin/CodeEditor/actions/workflows/build.yml/badge.svg" alt="Android Build" height="32"></a>
+<a href="#-build"><img src="https://img.shields.io/badge/Android-8.0%2B-3DDC84?logo=android&logoColor=white" alt="Android 8.0+" height="32"></a>
+<a href="https://kotlinlang.org"><img src="https://img.shields.io/badge/Kotlin-1.9-7F52FF?logo=kotlin&logoColor=white" alt="Kotlin 1.9" height="32"></a>
+<a href="https://developer.android.com/jetpack/compose"><img src="https://img.shields.io/badge/Jetpack%20Compose-Material%203-4285F4?logo=jetpackcompose&logoColor=white" alt="Jetpack Compose, Material 3" height="32"></a>
+<br>
+<a href="https://github.com/Mohammadi-Matin/CodeEditor/releases/latest"><img src="https://img.shields.io/badge/Download-APK-3DDC84?logo=android&logoColor=white" alt="Download APK" height="32"></a>
+<a href="https://github.com/Mohammadi-Matin/CodeEditor/releases/latest"><img src="https://img.shields.io/github/v/release/Mohammadi-Matin/CodeEditor?label=release&color=4C8DFF&logo=github" alt="Latest release" height="32"></a>
+<a href="LICENSE"><img src="https://img.shields.io/github/license/Mohammadi-Matin/CodeEditor?color=E5C07B" alt="License: MIT" height="32"></a>
+</p>
 
 **A native, VS Code–inspired code editor for your phone.**
 Write, save and run C, C++ and Python — no WebView, no broad storage permission.
